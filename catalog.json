@@ -1,0 +1,733 @@
+{
+  "schema": 2,
+  "iso_dir": "ISO",
+  "tools": [
+    {
+      "id": "ubuntu-lts",
+      "name": "Ubuntu Desktop LTS",
+      "category": "OS / Installateurs",
+      "desc": "Distribution Linux grand public, version à support long. Installation ou session live.",
+      "desc_en": "Popular Linux distribution, long-term support release. Install or live session.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://releases.ubuntu.com/26.04/",
+        "link_regex": "ubuntu-(?P<v>\\d+\\.\\d+(?:\\.\\d+)?)-desktop-amd64\\.iso",
+        "open_url": "https://ubuntu.com/download/desktop"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS",
+        "gpg": {
+          "sig_url_template": "{base}SHA256SUMS.gpg",
+          "fingerprints": [
+            "843938DF228D22F7B3742BC0D94AA3F0EFE21092"
+          ]
+        }
+      },
+      "notes": "Dossier de la LTS courante (26.04). Passer à 28.04 le moment venu."
+    },
+    {
+      "id": "ubuntu-server",
+      "name": "Ubuntu Server LTS",
+      "category": "OS / Installateurs",
+      "desc": "Ubuntu sans interface graphique pour serveurs.",
+      "desc_en": "Ubuntu without a desktop, for servers.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://releases.ubuntu.com/26.04/",
+        "link_regex": "ubuntu-(?P<v>\\d+\\.\\d+(?:\\.\\d+)?)-live-server-amd64\\.iso",
+        "open_url": "https://ubuntu.com/download/server"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS",
+        "gpg": {
+          "sig_url_template": "{base}SHA256SUMS.gpg",
+          "fingerprints": [
+            "843938DF228D22F7B3742BC0D94AA3F0EFE21092"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lubuntu",
+      "name": "Lubuntu LTS",
+      "category": "OS / Installateurs",
+      "desc": "Ubuntu léger (LXQt), idéal pour les vieux PC.",
+      "desc_en": "Lightweight Ubuntu (LXQt), ideal for old PCs.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://cdimage.ubuntu.com/lubuntu/releases/26.04/release/",
+        "link_regex": "lubuntu-(?P<v>\\d+\\.\\d+(?:\\.\\d+)?)-desktop-amd64\\.iso",
+        "open_url": "https://lubuntu.me/downloads/",
+        "icon_url": "https://lubuntu.net/wp-content/uploads/2017/12/favicon.png"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS",
+        "gpg": {
+          "sig_url_template": "{base}SHA256SUMS.gpg",
+          "fingerprints": [
+            "843938DF228D22F7B3742BC0D94AA3F0EFE21092"
+          ]
+        }
+      }
+    },
+    {
+      "id": "linuxmint-xfce",
+      "name": "Linux Mint XFCE",
+      "category": "OS / Installateurs",
+      "desc": "Linux Mint avec un bureau XFCE léger.",
+      "desc_en": "Linux Mint with the lightweight XFCE desktop.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://mirror.seas.harvard.edu/linuxmint/stable/",
+        "link_regex": "linuxmint-(?P<v>\\d+(?:\\.\\d+)*)-xfce-64bit\\.iso",
+        "dir_regex": "href=\"(?P<d>(?P<v>\\d+(?:\\.\\d+)*)/)\"",
+        "open_url": "https://linuxmint.com/download.php"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}sha256sum.txt",
+        "gpg": {
+          "sig_url_template": "{base}sha256sum.txt.gpg",
+          "fingerprints": [
+            "27DEB15644C6B3CF3BD7D291300F846BA25BAE09"
+          ]
+        }
+      },
+      "local_regex": "linuxmint-(?P<v>\\d+(?:\\.\\d+)*)-xfce-64bit[^/\\\\]*\\.iso$",
+      "notes": "Variante standard ; un ISO -hwe déjà présent est reconnu. Miroir modifiable."
+    },
+    {
+      "id": "linuxmint-cinnamon",
+      "name": "Linux Mint Cinnamon",
+      "category": "OS / Installateurs",
+      "desc": "Linux Mint avec le bureau Cinnamon, proche de Windows.",
+      "desc_en": "Linux Mint with the Cinnamon desktop, close to Windows.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://mirror.seas.harvard.edu/linuxmint/stable/",
+        "dir_regex": "href=\"(?P<d>(?P<v>\\d+(?:\\.\\d+)*)/)\"",
+        "link_regex": "linuxmint-(?P<v>\\d+(?:\\.\\d+)*)-cinnamon-64bit\\.iso",
+        "open_url": "https://linuxmint.com/download.php"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}sha256sum.txt",
+        "gpg": {
+          "sig_url_template": "{base}sha256sum.txt.gpg",
+          "fingerprints": [
+            "27DEB15644C6B3CF3BD7D291300F846BA25BAE09"
+          ]
+        }
+      },
+      "local_regex": "linuxmint-(?P<v>\\d+(?:\\.\\d+)*)-cinnamon-64bit[^/\\\\]*\\.iso$"
+    },
+    {
+      "id": "debian-live",
+      "name": "Debian Live (GNOME)",
+      "category": "OS / Installateurs",
+      "desc": "Debian stable en session live avec GNOME.",
+      "desc_en": "Stable Debian live session with GNOME.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://cdimage.debian.org/debian-cd/current-live/amd64/iso-hybrid/",
+        "link_regex": "debian-live-(?P<v>\\d+\\.\\d+\\.\\d+)-amd64-gnome\\.iso",
+        "open_url": "https://www.debian.org/CD/live/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS",
+        "gpg": {
+          "sig_url_template": "{base}SHA256SUMS.sign",
+          "fingerprints": [
+            "DF9B9C49EAA9298432589D76DA87E80D6294BE9B",
+            "10460DAD76165AD81FBC0CE9988021A964E6EA7D",
+            "F41D30342F3546695F65C66942468F4009EA8AC3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fedora-workstation",
+      "name": "Fedora Workstation (Live)",
+      "category": "OS / Installateurs",
+      "desc": "Fedora avec GNOME, logiciels récents.",
+      "desc_en": "Fedora with GNOME, up-to-date software.",
+      "source": {
+        "type": "json",
+        "url": "https://fedoraproject.org/releases.json",
+        "where": {
+          "arch": "x86_64",
+          "subvariant": "Workstation"
+        },
+        "where_regex": {
+          "link": "\\.iso$",
+          "version": "^\\d+$"
+        },
+        "version_key": "version",
+        "url_key": "link",
+        "sha256_key": "sha256",
+        "open_url": "https://fedoraproject.org/workstation/download"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)Fedora-Workstation-Live-(?:x86_64-)?(?P<v>\\d+)",
+      "notes": "SHA256 officiel fourni par releases.json (versions bêta ignorées)."
+    },
+    {
+      "id": "archlinux",
+      "name": "Arch Linux",
+      "category": "OS / Installateurs",
+      "desc": "Installateur Arch Linux, à jour en continu (pour initiés).",
+      "desc_en": "Arch Linux installer, rolling release (for advanced users).",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://geo.mirror.pkgbuild.com/iso/latest/",
+        "link_regex": "archlinux-(?P<v>\\d{4}\\.\\d{2}\\.\\d{2})-x86_64\\.iso",
+        "open_url": "https://archlinux.org/download/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}sha256sums.txt"
+      },
+      "notes": "Idéal pour dépanner/chrooter un système Linux."
+    },
+    {
+      "id": "debian-netinst",
+      "name": "Debian netinst",
+      "category": "OS / Installateurs",
+      "desc": "Installeur Debian minimal : l'essentiel est téléchargé pendant l'installation.",
+      "desc_en": "Minimal Debian installer: packages are downloaded during installation.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/",
+        "link_regex": "debian-(?P<v>\\d+\\.\\d+\\.\\d+)-amd64-netinst\\.iso",
+        "open_url": "https://www.debian.org/distrib/netinst"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS",
+        "gpg": {
+          "sig_url_template": "{base}SHA256SUMS.sign",
+          "fingerprints": [
+            "DF9B9C49EAA9298432589D76DA87E80D6294BE9B",
+            "10460DAD76165AD81FBC0CE9988021A964E6EA7D",
+            "F41D30342F3546695F65C66942468F4009EA8AC3"
+          ]
+        }
+      },
+      "notes": "Nécessite une connexion Internet pendant l'installation."
+    },
+    {
+      "id": "proxmox-ve",
+      "name": "Proxmox VE",
+      "category": "OS / Installateurs",
+      "desc": "Plateforme de virtualisation (KVM et conteneurs) pour serveurs.",
+      "desc_en": "Virtualization platform (KVM and containers) for servers.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://enterprise.proxmox.com/iso/",
+        "link_regex": "proxmox-ve_(?P<v>\\d+\\.\\d+-\\d+)\\.iso",
+        "open_url": "https://www.proxmox.com/en/downloads/proxmox-virtual-environment/iso"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS"
+      }
+    },
+    {
+      "id": "truenas",
+      "name": "TrueNAS",
+      "category": "OS / Installateurs",
+      "desc": "Système de stockage en réseau (NAS) basé sur ZFS.",
+      "desc_en": "ZFS-based network storage (NAS) system.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://download.truenas.com/",
+        "link_regex": "TrueNAS-\\d+/(?P<v>\\d+\\.\\d+\\.\\d+)/TrueNAS-\\d+\\.\\d+\\.\\d+\\.iso",
+        "open_url": "https://www.truenas.com/download-truenas/"
+      },
+      "checksum": {
+        "type": "sidecar",
+        "url_template": "{url}.sha256"
+      }
+    },
+    {
+      "id": "opensuse-leap",
+      "name": "openSUSE Leap",
+      "category": "OS / Installateurs",
+      "desc": "openSUSE stable à cycle de publication régulier (installeur en ligne).",
+      "desc_en": "Stable openSUSE with regular releases (online installer).",
+      "source": {
+        "type": "latest",
+        "url": "https://download.opensuse.org/distribution/leap/16.1/offline/Leap-16.1-online-installer-x86_64.install.iso",
+        "open_url": "https://get.opensuse.org/leap/"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "notes": "Installeur en ligne : nécessite une connexion Internet. Version = date de mise en ligne."
+    },
+    {
+      "id": "popos-intel",
+      "name": "Pop!_OS (Intel / AMD)",
+      "category": "OS / Installateurs",
+      "desc": "Distribution Ubuntu de System76, adaptée aux cartes graphiques Intel et AMD.",
+      "desc_en": "System76's Ubuntu-based distribution, for Intel and AMD graphics.",
+      "source": {
+        "type": "json",
+        "url": "https://api.pop-os.org/builds/24.04/intel?arch=amd64",
+        "version_key": "version",
+        "url_key": "url",
+        "sha256_key": "sha_sum",
+        "open_url": "https://system76.com/pop"
+      },
+      "checksum": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "popos-nvidia",
+      "name": "Pop!_OS (NVIDIA)",
+      "category": "OS / Installateurs",
+      "desc": "Distribution Ubuntu de System76 avec les pilotes NVIDIA inclus.",
+      "desc_en": "System76's Ubuntu-based distribution with NVIDIA drivers included.",
+      "source": {
+        "type": "json",
+        "url": "https://api.pop-os.org/builds/24.04/nvidia?arch=amd64",
+        "version_key": "version",
+        "url_key": "url",
+        "sha256_key": "sha_sum",
+        "open_url": "https://system76.com/pop"
+      },
+      "checksum": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "antix",
+      "name": "antiX",
+      "category": "OS / Installateurs",
+      "desc": "Linux très léger sans systemd, idéal pour les vieux PC.",
+      "desc_en": "Very light Linux without systemd, ideal for old PCs.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://sourceforge.net/projects/antix-linux/files/Final/",
+        "dir_regex": "href=\"/projects/antix-linux/files/Final/(?P<d>antiX-(?P<v>\\d+(?:\\.\\d+)*)/)\"",
+        "link_regex": "antiX-(?P<v>\\d+(?:\\.\\d+)*)_x64-full\\.iso",
+        "url_template": [
+          "https://downloads.sourceforge.net/project/antix-linux/Final/antiX-{v}/{file}"
+        ],
+        "open_url": "https://antixlinux.com/download/"
+      },
+      "checksum": {
+        "type": "sidecar",
+        "url_template": [
+          "https://downloads.sourceforge.net/project/antix-linux/Final/antiX-{v}/{file}.sha256"
+        ]
+      }
+    },
+    {
+      "id": "zorin",
+      "name": "Zorin OS (Core)",
+      "category": "OS / Installateurs",
+      "desc": "Linux au look de Windows, simple pour les débutants.",
+      "desc_en": "Windows-like Linux, easy for beginners.",
+      "source": {
+        "type": "manual",
+        "page_url": "https://zorin.com/os/download/18/core/"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "notes": "Téléchargement manuel : la page propose un formulaire avant le lien."
+    },
+    {
+      "id": "windows-11",
+      "name": "Windows 11 ISO",
+      "category": "OS / Installateurs",
+      "desc": "Image officielle de Windows 11 pour installer ou réparer.",
+      "desc_en": "Official Windows 11 image to install or repair.",
+      "source": {
+        "type": "manual",
+        "page_url": "https://www.microsoft.com/software-download/windows11"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)win(?:dows)?[_ -]?11[_ -](?P<v>\\d{2}H[12])[^/\\\\]*\\.iso$",
+      "notes": "Téléchargement manuel (double-clic sur la ligne). Rufus peut aussi le télécharger lui-même : flèche à côté de SÉLECTIONNER > TÉLÉCHARGER."
+    },
+    {
+      "id": "windows-10",
+      "name": "Windows 10 ISO (22H2)",
+      "category": "OS / Installateurs",
+      "desc": "Image officielle de Windows 10 22H2 pour installer ou réparer.",
+      "desc_en": "Official Windows 10 22H2 image to install or repair.",
+      "source": {
+        "type": "manual",
+        "page_url": "https://www.microsoft.com/software-download/windows10ISO"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)win(?:dows)?[_ -]?10[_ -](?P<v>\\d{2}H[12])[^/\\\\]*\\.iso$",
+      "notes": "Téléchargement manuel (double-clic sur la ligne). Rufus peut aussi le télécharger lui-même : flèche à côté de SÉLECTIONNER > TÉLÉCHARGER."
+    },
+    {
+      "id": "tiny10",
+      "name": "Tiny10 (NTDEV)",
+      "category": "OS / Installateurs",
+      "desc": "Windows 10 allégé par NTDEV, pour machines modestes.",
+      "desc_en": "Trimmed-down Windows 10 by NTDEV, for modest machines.",
+      "source": {
+        "type": "manual",
+        "page_url": "https://archive.org/search?query=tiny10+ntdev"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)tiny10[_ -](?P<v>\\d{2}H[12])[^/\\\\]*\\.iso$",
+      "notes": "Build communautaire non officielle : téléchargement manuel et à vos risques."
+    },
+    {
+      "id": "kali",
+      "name": "Kali Linux",
+      "category": "Sécurité / Pentest",
+      "desc": "Distribution dédiée aux tests d'intrusion et à l'audit de sécurité.",
+      "desc_en": "Distribution for penetration testing and security auditing.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://cdimage.kali.org/current/",
+        "link_regex": "kali-linux-(?P<v>\\d{4}\\.\\d+)-installer-amd64\\.iso",
+        "open_url": "https://www.kali.org/get-kali/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}SHA256SUMS",
+        "gpg": {
+          "sig_url_template": "{base}SHA256SUMS.gpg",
+          "key_url": "https://archive.kali.org/archive-key.asc"
+        }
+      },
+      "notes": "Clé de signature récupérée sur archive.kali.org (Kali change de clé chaque année)."
+    },
+    {
+      "id": "parrot-home",
+      "name": "Parrot Home",
+      "category": "Sécurité / Pentest",
+      "desc": "Parrot pour le quotidien, orienté vie privée.",
+      "desc_en": "Parrot for everyday use, privacy-oriented.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://download.parrot.sh/parrot/iso/",
+        "link_regex": "Parrot-home-(?P<v>\\d+(?:\\.\\d+)+)_amd64\\.iso",
+        "dir_regex": "href=\"(?P<d>(?P<v>\\d+(?:\\.\\d+)*)/)\"",
+        "open_url": "https://parrotsec.org/download/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}signed-hashes.txt"
+      }
+    },
+    {
+      "id": "parrot-security",
+      "name": "Parrot Security",
+      "category": "Sécurité / Pentest",
+      "desc": "Parrot avec la panoplie complète d'outils de sécurité.",
+      "desc_en": "Parrot with the full set of security tools.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://download.parrot.sh/parrot/iso/",
+        "link_regex": "Parrot-security-(?P<v>\\d+(?:\\.\\d+)+)_amd64\\.iso",
+        "dir_regex": "href=\"(?P<d>(?P<v>\\d+(?:\\.\\d+)*)/)\"",
+        "open_url": "https://parrotsec.org/download/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}signed-hashes.txt"
+      }
+    },
+    {
+      "id": "parrot-spin-htb",
+      "name": "Parrot Spin HTB",
+      "category": "Sécurité / Pentest",
+      "desc": "Variante de Parrot préparée pour Hack The Box.",
+      "desc_en": "Parrot variant prepared for Hack The Box.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://download.parrot.sh/parrot/iso/",
+        "link_regex": "Parrot-spin-htb-(?P<v>\\d+(?:\\.\\d+)+)_amd64\\.iso",
+        "dir_regex": "href=\"(?P<d>(?P<v>\\d+(?:\\.\\d+)*)/)\"",
+        "open_url": "https://parrotsec.org/download/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "{base}signed-hashes.txt"
+      }
+    },
+    {
+      "id": "tails",
+      "name": "Tails",
+      "category": "Sécurité / Pentest",
+      "desc": "Système live qui fait passer tout le trafic par Tor et ne laisse aucune trace.",
+      "desc_en": "Live system that routes all traffic through Tor and leaves no trace.",
+      "source": {
+        "type": "json",
+        "url": "https://tails.net/install/v2/Tails/amd64/stable/latest.json",
+        "item": "installations.0.installation-paths",
+        "where": {
+          "type": "iso"
+        },
+        "file": "target-files.0",
+        "version_path": "installations.0.version",
+        "open_url": "https://tails.net/install/"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)tails-amd64-(?P<v>[\\d.]+)\\.iso$",
+      "notes": "SHA256 officiel fourni par le fichier latest.json de tails.net."
+    },
+    {
+      "id": "systemrescue",
+      "name": "SystemRescue",
+      "category": "Diagnostic / Secours",
+      "desc": "Boîte à outils Linux de réparation : disques, partitions, mots de passe.",
+      "desc_en": "Linux repair toolkit: disks, partitions, passwords.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://www.system-rescue.org/Download/",
+        "link_regex": "systemrescue-(?P<v>\\d+\\.\\d+(?:\\.\\d+)?)-amd64\\.iso",
+        "url_template": [
+          "https://fastly-cdn.system-rescue.org/releases/{v}/{file}",
+          "https://downloads.sourceforge.net/project/systemrescuecd/sysresccd-x86/{v}/{file}"
+        ],
+        "open_url": "https://www.system-rescue.org/Download/"
+      },
+      "checksum": {
+        "type": "sidecar",
+        "url_template": [
+          "https://fastly-cdn.system-rescue.org/releases/{v}/{file}.sha256",
+          "https://downloads.sourceforge.net/project/systemrescuecd/sysresccd-x86/{v}/{file}.sha256"
+        ]
+      }
+    },
+    {
+      "id": "gparted-live",
+      "name": "GParted Live",
+      "category": "Diagnostic / Secours",
+      "desc": "Éditeur de partitions : redimensionner, déplacer, copier.",
+      "desc_en": "Partition editor: resize, move, copy.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://gparted.org/news_rss20.php",
+        "link_regex": "GParted Live (?P<v>\\d+\\.\\d+\\.\\d+-\\d+) Stable Release",
+        "filename_template": "gparted-live-{v}-amd64.iso",
+        "url_template": "https://downloads.sourceforge.net/project/gparted/gparted-live-stable/{v}/{file}",
+        "alt_urls": [
+          "https://free.nchc.org.tw/gparted-live/stable/{file}"
+        ],
+        "open_url": "https://gparted.org/download.php"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "https://downloads.sourceforge.net/project/gparted/gparted-live-stable/{v}/CHECKSUMS.TXT",
+        "gpg": {
+          "sig_url_template": "https://downloads.sourceforge.net/project/gparted/gparted-live-stable/{v}/CHECKSUMS.TXT.gpg",
+          "fingerprints": [
+            "54C0821A48715DAFD61BFCAF667857D045599AFD",
+            "EB1DD5BF6F88820BBCF5356C8E94C9CD163E3FB0"
+          ]
+        }
+      },
+      "local_regex": "gparted-live-(?P<v>\\d+\\.\\d+\\.\\d+-\\d+)-amd64\\.iso$",
+      "notes": "Depuis la 1.6.0-3 les sommes sont signées par la clé DRBL (54C0…9AFD) ; l'ancienne clé est conservée. Miroir de secours NCHC (à confirmer avec « Tester les liens »)."
+    },
+    {
+      "id": "memtest86plus",
+      "name": "MemTest86+",
+      "category": "Diagnostic / Secours",
+      "desc": "Teste la mémoire vive pour trouver les barrettes défectueuses.",
+      "desc_en": "Tests RAM to find faulty modules.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://www.memtest.org/",
+        "link_regex": "download/v(?P<v>\\d+\\.\\d+(?:\\.\\d+)?)/mt86plus_[\\d.]+_(?:x86_)?64\\.iso\\.zip",
+        "open_url": "https://www.memtest.org/"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": "https://www.memtest.org/download/v{v}/sha256sum.txt"
+      },
+      "archive": "zip",
+      "local_regex": "mt86plus_(?P<v>[\\d.]+)_(?:x86_)?64\\.iso$"
+    },
+    {
+      "id": "shredos",
+      "name": "ShredOS",
+      "category": "Diagnostic / Secours",
+      "desc": "Efface les disques de façon sécurisée avant revente ou mise au rebut.",
+      "desc_en": "Securely wipes drives before resale or disposal.",
+      "source": {
+        "type": "github",
+        "repo": "PartialVolume/shredos.x86_64",
+        "asset_regex": "^shredos-.*x86-64.*\\.iso$",
+        "open_url": "https://github.com/PartialVolume/shredos.x86_64/releases"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)shredos-[^/\\\\]*\\.iso$",
+      "notes": "Efface définitivement des disques (nwipe). SHA256 fourni par l'API GitHub."
+    },
+    {
+      "id": "alpine",
+      "name": "Alpine Linux (standard)",
+      "category": "Diagnostic / Secours",
+      "desc": "Linux minuscule et rapide, utile comme système de secours.",
+      "desc_en": "Tiny, fast Linux, handy as a rescue system.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/",
+        "link_regex": "alpine-standard-(?P<v>\\d+\\.\\d+\\.\\d+)-x86_64\\.iso",
+        "open_url": "https://alpinelinux.org/downloads/"
+      },
+      "checksum": {
+        "type": "sidecar",
+        "url_template": "{url}.sha256"
+      },
+      "notes": "Très léger (~250 Mo), démarre en quelques secondes."
+    },
+    {
+      "id": "hirens-pe",
+      "name": "Hiren's BootCD PE",
+      "category": "Diagnostic / Secours",
+      "desc": "Windows PE de dépannage : outils de réparation, antivirus, récupération.",
+      "desc_en": "Windows PE rescue environment: repair tools, antivirus, recovery.",
+      "source": {
+        "type": "latest",
+        "url": "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso",
+        "open_url": "https://www.hirensbootcd.org/download/"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)HBCD_PE[^/\\\\]*\\.iso$",
+      "notes": "Version = date de mise en ligne ; hash non publié en SHA256 (hash mémorisé)."
+    },
+    {
+      "id": "ubcd",
+      "name": "Ultimate Boot CD",
+      "category": "Diagnostic / Secours",
+      "desc": "Collection d'outils de diagnostic matériel et de maintenance.",
+      "desc_en": "Collection of hardware diagnostics and maintenance tools.",
+      "source": {
+        "type": "static",
+        "version": "5.3.9",
+        "url": "https://archive.org/download/ubcd539_202502/ubcd539.iso",
+        "open_url": "https://archive.org/details/ubcd539_202502"
+      },
+      "checksum": {
+        "type": "static_md5",
+        "md5": "eae10b5c03d7e6c6f719e5bc8eed279a"
+      },
+      "notes": "Projet arrêté (dernière version 5.3.9, 2020), sans démarrage UEFI. Vérifié en MD5."
+    },
+    {
+      "id": "clonezilla",
+      "name": "Clonezilla Live",
+      "category": "Sauvegarde / Clonage",
+      "desc": "Clone et sauvegarde disques et partitions.",
+      "desc_en": "Clones and backs up disks and partitions.",
+      "source": {
+        "type": "scrape",
+        "page_url": "https://sourceforge.net/projects/clonezilla/rss?path=/clonezilla_live_stable",
+        "link_regex": "clonezilla_live_stable/(?P<v>\\d+\\.\\d+\\.\\d+-\\d+)/clonezilla-live-(?P=v)-amd64\\.iso",
+        "url_template": [
+          "https://downloads.sourceforge.net/project/clonezilla/clonezilla_live_stable/{v}/{file}",
+          "https://free.nchc.org.tw/clonezilla-live/stable/{file}"
+        ],
+        "fallback": {
+          "page_url": "https://clonezilla.org/downloads.php",
+          "link_regex": "stable - (?P<v>\\d+\\.\\d+\\.\\d+-\\d+)",
+          "filename_template": "clonezilla-live-{v}-amd64.iso"
+        },
+        "open_url": "https://clonezilla.org/downloads.php",
+        "icon_url": "https://a.fsdn.com/allura/p/clonezilla/icon"
+      },
+      "checksum": {
+        "type": "sums_file",
+        "url_template": [
+          "https://downloads.sourceforge.net/project/clonezilla/clonezilla_live_stable/{v}/CHECKSUMS.TXT",
+          "https://free.nchc.org.tw/clonezilla-live/stable/CHECKSUMS.TXT"
+        ],
+        "gpg": {
+          "sig_url_template": [
+            "https://downloads.sourceforge.net/project/clonezilla/clonezilla_live_stable/{v}/CHECKSUMS.TXT.gpg",
+            "https://free.nchc.org.tw/clonezilla-live/stable/CHECKSUMS.TXT.gpg"
+          ],
+          "fingerprints": [
+            "54C0821A48715DAFD61BFCAF667857D045599AFD"
+          ]
+        }
+      },
+      "notes": "Version via RSS SourceForge ; téléchargement SourceForge puis miroir officiel NCHC. Sommes signées par la clé DRBL.",
+      "local_regex": "clonezilla-live-(?P<v>\\d+\\.\\d+\\.\\d+-\\d+)-amd64\\.iso$"
+    },
+    {
+      "id": "rescuezilla",
+      "name": "Rescuezilla",
+      "category": "Sauvegarde / Clonage",
+      "desc": "Sauvegarde et restauration de disques avec une interface graphique simple.",
+      "desc_en": "Disk backup and restore with a simple graphical interface.",
+      "source": {
+        "type": "github",
+        "repo": "rescuezilla/rescuezilla",
+        "asset_regex": "^rescuezilla-.*-64bit\\..*\\.iso$",
+        "open_url": "https://rescuezilla.com/download"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)rescuezilla-(?P<v>[\\d.]+)-64bit[^/\\\\]*\\.iso$",
+      "notes": "SHA256 fourni par l'API GitHub (digest de la release)."
+    },
+    {
+      "id": "netbootxyz",
+      "name": "netboot.xyz",
+      "category": "Outils réseau",
+      "desc": "Menu de démarrage réseau : lance des dizaines de systèmes sans les télécharger.",
+      "desc_en": "Network boot menu: launches dozens of systems without downloading them.",
+      "source": {
+        "type": "github",
+        "repo": "netbootxyz/netboot.xyz",
+        "asset_regex": "^netboot\\.xyz\\.iso$",
+        "open_url": "https://netboot.xyz/downloads/"
+      },
+      "checksum": {
+        "type": "none"
+      },
+      "local_regex": "(?i)netboot\\.xyz\\.iso$",
+      "notes": "Petit ISO qui télécharge et lance des dizaines de systèmes en ligne."
+    },
+    {
+      "id": "kaspersky-krd",
+      "name": "Kaspersky Rescue Disk",
+      "category": "Désinfection",
+      "desc": "Antivirus de secours à lancer hors Windows pour désinfecter un PC infecté.",
+      "desc_en": "Rescue antivirus to run outside Windows and clean an infected PC.",
+      "source": {
+        "type": "latest",
+        "url": "https://rescuedisk.s.kaspersky-labs.com/latest/krd.iso",
+        "open_url": "https://www.kaspersky.com/downloads/free-rescue-disk"
+      },
+      "checksum": {
+        "type": "none"
+      }
+    }
+  ]
+}

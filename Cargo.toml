@@ -1,0 +1,52 @@
+[package]
+name = "rescueforge"
+version = "1.0.0"
+edition = "2021"
+description = "Clé USB de dépannage multiboot (Ventoy) avec catalogue d'ISO auto-mis à jour"
+license = "MIT"
+repository = "https://github.com/TitouanRoger/RescueForge"
+authors = ["TitouanRoger"]
+build = "build.rs"
+
+[dependencies]
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+egui_extras = { version = "0.29", features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "webp"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs", "process", "io-util"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
+fancy-regex = "0.14"
+sha2 = { version = "0.10", features = ["oid"] }
+sha1 = "0.10"
+md-5 = "0.10"
+hex = "0.4"
+rsa = "0.9"
+ed25519-dalek = "2"
+base64 = "0.22"
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "5"
+sysinfo = { version = "0.32", default-features = false, features = ["disk"] }
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+open = "5"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+tar = "0.4"
+flate2 = "1"
+url = "2"
+clap = { version = "4", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Ioctl", "Win32_UI_Shell", "Win32_System_Threading", "Win32_Security", "Win32_System_Console", "Win32_Globalization"] }
+
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

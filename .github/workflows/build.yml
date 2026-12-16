@@ -1,0 +1,37 @@
+name: build
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - run: |
+          mkdir dist
+          copy target\release\rescueforge.exe dist\RescueForge.exe
+          $h = (Get-FileHash dist\RescueForge.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  RescueForge.exe" | Out-File dist\RescueForge.exe.sha256 -Encoding ascii
+      - name: Installeur
+        run: |
+          $v = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '1.0.0' }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=$v" installer\RescueForge.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RescueForge
+          path: dist/*
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            dist/RescueForge.exe
+            dist/RescueForge.exe.sha256
+            dist/RescueForge-Setup.exe
