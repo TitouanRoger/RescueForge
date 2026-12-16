@@ -1,6 +1,6 @@
 [package]
 name = "rescueforge"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Clé USB de dépannage multiboot (Ventoy) avec catalogue d'ISO auto-mis à jour"
 license = "MIT"
