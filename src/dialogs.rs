@@ -36,6 +36,10 @@ pub enum Act {
     HealthGo(u64),
     SyncDrives { src: Drive, dst: Drive, entries: Vec<Entry>, del: bool },
     CopyFiles(Vec<PathBuf>),
+    PersistAsk { tool_id: String, name: String, image_rel: String, size_mb: u64, exists: bool },
+    PersistGo { tool_id: String, image_rel: String, size_mb: u64 },
+    BootApply { image: Option<PathBuf>, mode: String, icons: bool, dim: bool },
+    BootReset,
     CancelTask,
     CommunityFetch(String),
     AddTools(Vec<Tool>),
@@ -56,6 +60,8 @@ pub enum Modal {
     Task { title: String, text: String, done: u64, total: u64 },
     Compare(Box<CompareState>),
     Community(Box<CommunityState>),
+    Persist(Box<PersistState>),
+    Boot(Box<BootState>),
 }
 
 enum Out {
@@ -78,7 +84,7 @@ fn draw_summary(ui: &mut egui::Ui, s: &SummaryState) -> Out {
     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
         egui::Grid::new("sum").striped(true).num_columns(4).spacing([18.0, 4.0]).show(ui, |ui| {
             for h in [trn("tool"), trn("version"), trn("size_2"), trn("check")] {
-                ui.label(RichText::new(h).color(MUTED).strong());
+                ui.label(RichText::new(h).color(MUTED()).strong());
             }
             ui.end_row();
             for (a, b, c, d) in &s.rows {
@@ -170,7 +176,7 @@ fn draw_ventoy_opts(ui: &mut egui::Ui, s: &mut VentoyOptsState) -> Out {
     ui.checkbox(&mut s.nondest, trn("non_destructive_install_keeps_the")).on_hover_text(trn("needs_at_least_32_mb"));
     if let Some(e) = &s.err {
         ui.add_space(4.0);
-        ui.label(RichText::new(e).color(BAD));
+        ui.label(RichText::new(e).color(BAD()));
     }
     ui.add_space(8.0);
     let mut out = Out::Keep;
@@ -236,7 +242,7 @@ fn draw_wipe(ui: &mut egui::Ui, s: &mut WipeState) -> Out {
     ui.label(RichText::new(crate::tr!("drive", d.mountpoint, if d.label.is_empty() { trn("unnamed_2") } else { &d.label }, fmt_u(d.total))).strong());
     theme::muted(ui, crate::tr!("physical_disk", s.disk));
     ui.add_space(4.0);
-    ui.label(RichText::new(trn("all_partitions_and_all_data")).color(BAD).strong());
+    ui.label(RichText::new(trn("all_partitions_and_all_data")).color(BAD()).strong());
     ui.add_space(6.0);
     egui::Grid::new("wipe").num_columns(2).spacing([14.0, 8.0]).show(ui, |ui| {
         ui.label(trn("file_system"));
@@ -370,7 +376,7 @@ fn draw_iso(ui: &mut egui::Ui, s: &mut IsoState) -> Out {
         egui::Grid::new("isos").striped(true).num_columns(7).spacing([16.0, 4.0]).show(ui, |ui| {
             ui.label("");
             for h in [trn("file"), trn("folder"), trn("size_2"), trn("catalogue_tool"), trn("modified"), trn("hash")] {
-                ui.label(RichText::new(h).color(MUTED).strong());
+                ui.label(RichText::new(h).color(MUTED()).strong());
             }
             ui.end_row();
             for i in 0..s.rows.len() {
@@ -381,7 +387,7 @@ fn draw_iso(ui: &mut egui::Ui, s: &mut IsoState) -> Out {
                 ui.label(fmt_u(r.size));
                 match &r.tool {
                     Some(t) => ui.label(t),
-                    None => ui.label(RichText::new(trn("not_in_catalogue")).color(MUTED)),
+                    None => ui.label(RichText::new(trn("not_in_catalogue")).color(MUTED())),
                 };
                 ui.label(&r.date);
                 ui.label(r.emp);
@@ -391,7 +397,7 @@ fn draw_iso(ui: &mut egui::Ui, s: &mut IsoState) -> Out {
     });
     theme::muted(ui, crate::tr!("iso_s_used_free_on", s.rows.len(), fmt_u(s.total), fmt_u(s.free)));
     if !s.msg.is_empty() {
-        ui.label(RichText::new(&s.msg).color(BAD));
+        ui.label(RichText::new(&s.msg).color(BAD()));
     }
     let n = s.sel.iter().filter(|b| **b).count();
     let mut out = Out::Keep;
@@ -399,7 +405,7 @@ fn draw_iso(ui: &mut egui::Ui, s: &mut IsoState) -> Out {
         let size: u64 = s.rows.iter().zip(&s.sel).filter(|(_, b)| **b).map(|(r, _)| r.size).sum();
         let names: Vec<String> = s.rows.iter().zip(&s.sel).filter(|(_, b)| **b).take(12).map(|(r, _)| format!("• {}", r.name)).collect();
         ui.separator();
-        ui.label(RichText::new(crate::tr!("permanently_delete_file_s", n, fmt_u(size))).color(BAD).strong());
+        ui.label(RichText::new(crate::tr!("permanently_delete_file_s", n, fmt_u(size))).color(BAD()).strong());
         ui.label(names.join("\n") + if n > 12 { "\n…" } else { "" });
         ui.horizontal(|ui| {
             if theme::danger_button(ui, trn("delete")).clicked() {
@@ -507,7 +513,7 @@ fn draw_add_iso(ui: &mut egui::Ui, s: &mut AddIsoState, tools: &[Tool]) -> Out {
         ui.end_row();
     });
     if let Some(e) = &s.err {
-        ui.label(RichText::new(e).color(BAD));
+        ui.label(RichText::new(e).color(BAD()));
     }
     ui.add_space(8.0);
     let mut out = Out::Keep;
@@ -539,11 +545,11 @@ fn draw_report(ui: &mut egui::Ui, s: &ReportState) -> Out {
     egui::ScrollArea::both().max_height(400.0).auto_shrink([false, true]).show(ui, |ui| {
         egui::Grid::new("rep").striped(true).num_columns(7).spacing([14.0, 4.0]).show(ui, |ui| {
             for h in ["", trn("tool"), trn("version"), trn("size_2"), trn("integrity"), trn("gpg_signature"), trn("details")] {
-                ui.label(RichText::new(h).color(MUTED).strong());
+                ui.label(RichText::new(h).color(MUTED()).strong());
             }
             ui.end_row();
             for r in rows {
-                ui.label(RichText::new(if r.ok { "✔" } else { "✖" }).color(if r.ok { OK } else { BAD }));
+                ui.label(RichText::new(if r.ok { "✔" } else { "✖" }).color(if r.ok { OK() } else { BAD() }));
                 ui.label(&r.name).on_hover_text(&r.url);
                 ui.label(&r.version);
                 ui.label(r.size.filter(|s| *s > 0).map(fmt_u).unwrap_or_else(|| "?".into()));
@@ -866,7 +872,7 @@ fn draw_catalog(ui: &mut egui::Ui, s: &mut CatalogState, engine: &crate::engine:
                     }
                 }
             });
-            ui.label(RichText::new(&s.msg).color(MUTED));
+            ui.label(RichText::new(&s.msg).color(MUTED()));
         });
     });
     ui.separator();
@@ -901,6 +907,153 @@ fn draw_catalog(ui: &mut egui::Ui, s: &mut CatalogState, engine: &crate::engine:
                     Err(e) => s.msg = crate::tr!("import_failed", e),
                 }
             }
+        }
+        if theme::button(ui, trn("cancel"), true).clicked() {
+            out = Out::Close;
+        }
+    });
+    out
+}
+
+pub struct PersistItem {
+    tool_id: String,
+    name: String,
+    image_rel: String,
+    flavour: crate::persistence::Flavour,
+    exists: bool,
+}
+
+pub struct PersistState {
+    items: Vec<PersistItem>,
+    sel: usize,
+    size_mb: u64,
+    free: u64,
+}
+
+impl PersistState {
+    pub fn new(usb: &UsbState, tools: &[Tool]) -> Self {
+        usb.reload();
+        usb.refresh();
+        let items = tools
+            .iter()
+            .filter_map(|t| {
+                let fl = crate::persistence::flavour(&t.id)?;
+                let rec = usb.local_info(t)?;
+                let p = usb.path_of(&rec)?;
+                let image_rel = p.strip_prefix(&usb.root).ok()?.to_string_lossy().replace('\\', "/");
+                let exists = usb.root.join(crate::persistence::backend_rel(&t.id)).is_file();
+                Some(PersistItem { tool_id: t.id.clone(), name: t.name.clone(), image_rel, flavour: fl, exists })
+            })
+            .collect();
+        PersistState { items, sel: 0, size_mb: 4096, free: fs_free(&usb.root) }
+    }
+}
+
+fn draw_persist(ui: &mut egui::Ui, s: &mut PersistState) -> Out {
+    ui.set_min_width(520.0);
+    ui.label(trn("a_persistence_file_keeps_your"));
+    ui.add_space(6.0);
+    let mut out = Out::Keep;
+    if s.items.is_empty() {
+        theme::muted(ui, trn("no_compatible_iso_on_the_drive"));
+        if theme::button(ui, trn("close"), true).clicked() {
+            out = Out::Close;
+        }
+        return out;
+    }
+    s.sel = s.sel.min(s.items.len() - 1);
+    egui::Grid::new("persist").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+        ui.label("ISO");
+        egui::ComboBox::from_id_salt("persist_iso").selected_text(s.items[s.sel].name.clone()).show_ui(ui, |ui| {
+            for i in 0..s.items.len() {
+                let n = s.items[i].name.clone();
+                ui.selectable_value(&mut s.sel, i, n);
+            }
+        });
+        ui.end_row();
+        ui.label(trn("size_2"));
+        egui::ComboBox::from_id_salt("persist_size").selected_text(fmt_u(s.size_mb << 20)).show_ui(ui, |ui| {
+            for mb in [512u64, 1024, 2048, 4096, 8192, 16384, 32768] {
+                ui.selectable_value(&mut s.size_mb, mb, fmt_u(mb << 20));
+            }
+        });
+        ui.end_row();
+    });
+    let it = &s.items[s.sel];
+    ui.add_space(4.0);
+    theme::muted(ui, crate::tr!("persistence_volume_label", it.flavour.label()));
+    if it.exists {
+        ui.label(RichText::new(trn("a_persistence_file_already_exists")).color(GOLD()));
+    }
+    let fits = (s.size_mb << 20) + (64 << 20) <= s.free;
+    if !fits {
+        ui.label(RichText::new(crate::tr!("not_enough_space_on", fmt_u(s.free))).color(BAD()));
+    }
+    ui.add_space(8.0);
+    ui.horizontal(|ui| {
+        if theme::primary_button(ui, if it.exists { trn("recreate_erases_the_data") } else { trn("persistence_create") }, fits).clicked() {
+            out = Out::Act(Act::PersistAsk { tool_id: it.tool_id.clone(), name: it.name.clone(), image_rel: it.image_rel.clone(), size_mb: s.size_mb, exists: it.exists });
+        }
+        if theme::button(ui, trn("cancel"), true).clicked() {
+            out = Out::Close;
+        }
+    });
+    out
+}
+
+pub struct BootState {
+    image: Option<PathBuf>,
+    mode: usize,
+    icons: bool,
+    dim: bool,
+    installed: bool,
+}
+
+impl BootState {
+    pub fn new(root: &std::path::Path) -> Self {
+        BootState { image: None, mode: 0, icons: true, dim: true, installed: crate::bootscreen::installed(root) }
+    }
+}
+
+fn draw_boot(ui: &mut egui::Ui, s: &mut BootState) -> Out {
+    ui.set_min_width(520.0);
+    ui.label(trn("replace_the_ventoy_boot_menu_background"));
+    ui.add_space(6.0);
+    let mut out = Out::Keep;
+    ui.horizontal(|ui| {
+        if theme::button(ui, trn("choose_an_image"), true).clicked() {
+            if let Some(f) = rfd::FileDialog::new().add_filter(trn("images"), &["png", "jpg", "jpeg", "webp", "bmp"]).pick_file() {
+                s.image = Some(f);
+            }
+        }
+        match &s.image {
+            Some(p) => ui.label(p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()),
+            None => ui.label(RichText::new(trn("no_image_plain_background")).color(MUTED())),
+        };
+        if s.image.is_some() && theme::button(ui, trn("remove"), true).clicked() {
+            s.image = None;
+        }
+    });
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        ui.label(trn("resolution"));
+        egui::ComboBox::from_id_salt("boot_mode").selected_text(crate::bootscreen::MODES[s.mode]).show_ui(ui, |ui| {
+            for (i, m) in crate::bootscreen::MODES.iter().enumerate() {
+                ui.selectable_value(&mut s.mode, i, *m);
+            }
+        });
+    });
+    ui.checkbox(&mut s.icons, trn("show_the_logos_next_to_the_isos"));
+    ui.checkbox(&mut s.dim, trn("darken_the_image_to_keep_the_menu_readable"));
+    ui.add_space(4.0);
+    theme::muted(ui, trn("untested_on_real_hardware_the_default_menu_comes_back_with_restore"));
+    ui.add_space(8.0);
+    ui.horizontal(|ui| {
+        if theme::primary_button(ui, trn("apply"), true).clicked() {
+            out = Out::Act(Act::BootApply { image: s.image.clone(), mode: crate::bootscreen::MODES[s.mode].to_string(), icons: s.icons, dim: s.dim });
+        }
+        if theme::button(ui, trn("restore_the_default_menu"), s.installed).clicked() {
+            out = Out::Act(Act::BootReset);
         }
         if theme::button(ui, trn("cancel"), true).clicked() {
             out = Out::Close;
@@ -1025,15 +1178,15 @@ fn draw_compare(ui: &mut egui::Ui, s: &mut CompareState) -> Out {
     egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, true]).show(ui, |ui| {
         egui::Grid::new("cmpr").striped(true).num_columns(4).spacing([16.0, 4.0]).show(ui, |ui| {
             for h in [trn("file"), trn("source_2"), trn("destination_2"), trn("state")] {
-                ui.label(RichText::new(h).color(MUTED).strong());
+                ui.label(RichText::new(h).color(MUTED()).strong());
             }
             ui.end_row();
             for e in &s.entries {
                 let (txt, col) = match e.diff {
-                    Diff::Same => (trn("identical"), OK),
-                    Diff::OnlySrc => (trn("to_copy"), ACCENT),
-                    Diff::Size => (trn("to_replace"), GOLD),
-                    Diff::OnlyDst => (trn("not_on_the_source"), MUTED),
+                    Diff::Same => (trn("identical"), OK()),
+                    Diff::OnlySrc => (trn("to_copy"), ACCENT()),
+                    Diff::Size => (trn("to_replace"), GOLD()),
+                    Diff::OnlyDst => (trn("not_on_the_source"), MUTED()),
                 };
                 ui.label(&e.rel);
                 ui.label(e.src.map(fmt_u).unwrap_or_else(|| "—".into()));
@@ -1046,7 +1199,7 @@ fn draw_compare(ui: &mut egui::Ui, s: &mut CompareState) -> Out {
     ui.add_space(4.0);
     ui.checkbox(&mut s.del, trn("delete_from_the_destination_the"));
     if !s.err.is_empty() {
-        ui.label(RichText::new(&s.err).color(BAD));
+        ui.label(RichText::new(&s.err).color(BAD()));
     }
     ui.add_space(6.0);
     let mut out = Out::Keep;
@@ -1120,7 +1273,7 @@ fn draw_community(ui: &mut egui::Ui, s: &mut CommunityState) -> Out {
                 ui.horizontal(|ui| {
                     ui.checkbox(sel, "");
                     ui.label(RichText::new(&t.name).strong());
-                    ui.label(RichText::new(if *is_new { trn("new") } else { trn("modified_2") }).color(if *is_new { OK } else { GOLD }));
+                    ui.label(RichText::new(if *is_new { trn("new") } else { trn("modified_2") }).color(if *is_new { OK() } else { GOLD() }));
                     theme::muted(ui, &t.category);
                 });
             }
@@ -1161,10 +1314,12 @@ impl App {
             Modal::Task { title, .. } => title.clone(),
             Modal::Compare(_) => trn("compare_synchronise_two_drives").into(),
             Modal::Community(_) => trn("community_catalogue_2").into(),
+            Modal::Persist(_) => trn("persistence").into(),
+            Modal::Boot(_) => trn("boot_screen").into(),
         };
         let mut out = Out::Keep;
         let esc = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-        egui::Window::new(RichText::new(title).strong().color(ACCENT))
+        egui::Window::new(RichText::new(title).strong().color(ACCENT()))
             .order(Order::Foreground)
             .collapsible(false)
             .resizable(false)
@@ -1175,7 +1330,7 @@ impl App {
                 match &mut m {
                     Modal::Info { text, error, .. } => {
                         ui.set_min_width(380.0);
-                        ui.label(if *error { RichText::new(text.as_str()).color(BAD) } else { RichText::new(text.as_str()) });
+                        ui.label(if *error { RichText::new(text.as_str()).color(BAD()) } else { RichText::new(text.as_str()) });
                         ui.add_space(8.0);
                         if theme::primary_button(ui, "OK", true).clicked() {
                             out = Out::Close;
@@ -1218,6 +1373,8 @@ impl App {
                     Modal::Task { text, done, total, .. } => out = draw_task(ui, text, *done, *total),
                     Modal::Compare(s) => out = draw_compare(ui, s),
                     Modal::Community(s) => out = draw_community(ui, s),
+                    Modal::Persist(s) => out = draw_persist(ui, s),
+                    Modal::Boot(s) => out = draw_boot(ui, s),
                     Modal::RufusManual { tool_id } => {
                         ui.set_min_width(420.0);
                         let name = self.tools.iter().find(|t| t.id == *tool_id).map(|t| t.name.clone()).unwrap_or_default();
@@ -1322,6 +1479,36 @@ impl App {
             }
             Act::SyncDrives { src, dst, entries, del } => self.engine.sync_drives(src.mountpoint, dst.mountpoint, self.iso_dir.clone(), entries, del),
             Act::CopyFiles(files) => self.copy_files(files),
+            Act::PersistAsk { tool_id, name, image_rel, size_mb, exists } => {
+                let go = Act::PersistGo { tool_id, image_rel, size_mb };
+                if exists {
+                    self.modal = Some(Modal::Confirm { title: trn("persistence").into(), text: crate::tr!("replace_the_persistence_file_of", name), yes: trn("erase").into(), no: trn("cancel").into(), danger: true, act: go, no_act: None });
+                } else {
+                    self.run_act(go);
+                }
+            }
+            Act::BootApply { image, mode, icons, dim } => {
+                if let Some(usb) = self.usb.clone() {
+                    let o = crate::bootscreen::Options { image, gfxmode: mode, icons, dim };
+                    match crate::bootscreen::apply(&usb, &self.tools, &o) {
+                        Ok(n) => self.info(trn("boot_screen"), &crate::tr!("boot_screen_applied", n), false),
+                        Err(e) => self.info(trn("boot_screen"), &e, true),
+                    }
+                }
+            }
+            Act::BootReset => {
+                if let Some(usb) = self.usb.clone() {
+                    match crate::bootscreen::reset(&usb, &self.tools) {
+                        Ok(()) => self.info(trn("boot_screen"), trn("default_menu_restored"), false),
+                        Err(e) => self.info(trn("boot_screen"), &e, true),
+                    }
+                }
+            }
+            Act::PersistGo { tool_id, image_rel, size_mb } => {
+                if let (Some(usb), Some(fl)) = (self.usb.clone(), crate::persistence::flavour(&tool_id)) {
+                    self.engine.persistence(usb.root.clone(), tool_id, image_rel, size_mb, fl);
+                }
+            }
             Act::CancelTask => self.engine.pause("__task__"),
             Act::CommunityFetch(url) => {
                 self.cfg.community_url = url.clone();

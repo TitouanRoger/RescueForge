@@ -1,13 +1,13 @@
 pub fn fmt(n: f64) -> String {
     let mut n = if n.is_finite() { n } else { 0.0 };
-    let units = if crate::i18n::is_en() { ["B", "KB", "MB", "GB", "TB"] } else { ["o", "Ko", "Mo", "Go", "To"] };
+    let units = if crate::i18n::is_fr() { ["o", "Ko", "Mo", "Go", "To"] } else { ["B", "KB", "MB", "GB", "TB"] };
     for u in units {
         if n < 1024.0 {
             return format!("{:.1} {}", n, u);
         }
         n /= 1024.0;
     }
-    format!("{:.1} {}", n, if crate::i18n::is_en() { "PB" } else { "Po" })
+    format!("{:.1} {}", n, if crate::i18n::is_fr() { "Po" } else { "PB" })
 }
 
 pub fn fmt_u(n: u64) -> String {

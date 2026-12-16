@@ -1,5 +1,6 @@
 #![cfg_attr(all(not(debug_assertions), windows), windows_subsystem = "windows")]
 mod app;
+mod bootscreen;
 mod catalog;
 mod cli;
 mod compare;
@@ -15,6 +16,7 @@ mod i18n;
 mod linkcheck;
 mod mirrors;
 mod notify;
+mod persistence;
 mod qemu;
 mod rufus;
 mod rufus_tab;
@@ -45,7 +47,11 @@ fn main() -> eframe::Result<()> {
     selfupdate::cleanup_old();
     if std::env::args().len() > 1 {
         attach_console();
+        i18n::set(&settings::load().lang);
         let args = cli::Args::parse();
+        if args.uses_engine() {
+            std::process::exit(cli::run_engine(&args));
+        }
         if args.check_catalog {
             std::process::exit(cli::run_check(&args));
         }

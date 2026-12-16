@@ -1,0 +1,25 @@
+{
+    "version":  "1.0.1",
+    "description":  "Multiboot rescue USB drive (Ventoy) with an auto-updating ISO catalogue",
+    "homepage":  "https://github.com/TitouanRoger/RescueForge",
+    "license":  "MIT",
+    "url":  "https://github.com/TitouanRoger/RescueForge/releases/download/v1.0.1/RescueForge.exe",
+    "hash":  "2FA34D3720325AA59AF24DF3B3150CEBE56C896FFD036A5B508F80C6036EEF54",
+    "pre_install":  "New-Item -ItemType File -Path \"$dir\\portable.txt\" -Force | Out-Null",
+    "shortcuts":  [
+                      [
+                          "RescueForge.exe",
+                          "RescueForge"
+                      ]
+                  ],
+    "persist":  "data",
+    "checkver":  {
+                     "github":  "https://github.com/TitouanRoger/RescueForge"
+                 },
+    "autoupdate":  {
+                       "url":  "https://github.com/TitouanRoger/RescueForge/releases/download/v$version/RescueForge.exe",
+                       "hash":  {
+                                    "url":  "$url.sha256"
+                                }
+                   }
+}

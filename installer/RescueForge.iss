@@ -28,6 +28,9 @@ CloseApplications=yes
 [Languages]
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -40,7 +43,7 @@ Name: "{autoprograms}\RescueForge"; Filename: "{app}\RescueForge.exe"
 Name: "{autodesktop}\RescueForge"; Filename: "{app}\RescueForge.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\RescueForge.exe"; Description: "{cm:LaunchProgram,RescueForge}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\RescueForge.exe"; Description: "{cm:LaunchProgram,RescueForge}"; Flags: nowait postinstall skipifsilent shellexec
 
 [UninstallDelete]
 Type: files; Name: "{app}\RescueForge.exe.old"

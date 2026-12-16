@@ -2,3 +2,4 @@
 /dist
 *.log
 *.rftmp
+/packaging/winget/*/

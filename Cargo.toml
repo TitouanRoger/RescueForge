@@ -1,8 +1,8 @@
 [package]
 name = "rescueforge"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2021"
-description = "Clé USB de dépannage multiboot (Ventoy) avec catalogue d'ISO auto-mis à jour"
+description = "ClÃ© USB de dÃ©pannage multiboot (Ventoy) avec catalogue d'ISO auto-mis Ã  jour"
 license = "MIT"
 repository = "https://github.com/TitouanRoger/RescueForge"
 authors = ["TitouanRoger"]

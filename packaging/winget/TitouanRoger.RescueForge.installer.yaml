@@ -1,0 +1,17 @@
+PackageIdentifier: TitouanRoger.RescueForge
+PackageVersion: {{VERSION}}
+InstallerType: inno
+Scope: machine
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+UpgradeBehavior: install
+ProductCode: '{C5244C1F-B8DD-4333-A0F2-C0CFC9B48102}_is1'
+ReleaseDate: {{DATE}}
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/TitouanRoger/RescueForge/releases/download/v{{VERSION}}/RescueForge-Setup.exe
+  InstallerSha256: {{SHA256}}
+ManifestType: installer
+ManifestVersion: 1.6.0

@@ -56,6 +56,8 @@ pub struct Settings {
     #[serde(default = "default_lang")]
     pub lang: String,
     #[serde(default)]
+    pub light: bool,
+    #[serde(default)]
     pub rufus_installs: BTreeMap<String, RufusRec>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,

@@ -5,6 +5,9 @@ use std::sync::OnceLock;
 const SOURCES: &[(&str, &str)] = &[
     ("fr", include_str!("../lang/fr.json")),
     ("en", include_str!("../lang/en.json")),
+    ("es", include_str!("../lang/es.json")),
+    ("de", include_str!("../lang/de.json")),
+    ("it", include_str!("../lang/it.json")),
 ];
 
 struct Lang {
@@ -39,16 +42,25 @@ pub fn set(lang: &str) {
     CURRENT.store(i, Ordering::Relaxed);
 }
 
-pub fn is_en() -> bool {
-    langs()[CURRENT.load(Ordering::Relaxed)].code == "en"
+pub fn is_fr() -> bool {
+    langs()[CURRENT.load(Ordering::Relaxed)].code == "fr"
 }
 
 pub fn default_lang() -> String {
     #[cfg(windows)]
-    let fr = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff == 0x0c;
+    let code = match unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() } & 0x3ff {
+        0x0c => "fr",
+        0x0a => "es",
+        0x07 => "de",
+        0x10 => "it",
+        _ => "en",
+    };
     #[cfg(not(windows))]
-    let fr = std::env::var("LANG").map(|l| l.starts_with("fr")).unwrap_or(false);
-    if fr { "fr" } else { "en" }.into()
+    let code = {
+        let l = std::env::var("LANG").unwrap_or_default();
+        ["fr", "es", "de", "it"].into_iter().find(|c| l.starts_with(c)).unwrap_or("en")
+    };
+    code.into()
 }
 
 pub fn trn(s: &str) -> &str {

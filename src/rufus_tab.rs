@@ -202,7 +202,7 @@ impl App {
             }
         });
         theme::bar(ui, self.rufus.frac, &self.rufus.bar_txt, ui.available_width(), 18.0);
-        ui.label(RichText::new(trn("windows_10_11_rufus_can")).color(MUTED));
+        ui.label(RichText::new(trn("windows_10_11_rufus_can")).color(MUTED()));
     }
 
     fn rufus_open_page(&mut self) {

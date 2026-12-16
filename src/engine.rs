@@ -564,6 +564,30 @@ impl Engine {
         });
     }
 
+    pub fn persistence(&self, root: PathBuf, tool_id: String, image_rel: String, size_mb: u64, flavour: crate::persistence::Flavour) {
+        let e = self.clone();
+        let tev = self.tev("__task__");
+        tev.store(false, Ordering::SeqCst);
+        self.run(async move {
+            let title = trn("persistence").to_string();
+            let cb = e.task_cb(&title);
+            let tok = Token::new(vec![e.i.cancel.clone(), tev]);
+            let backend = crate::persistence::backend_rel(&tool_id);
+            let dest = root.join(&backend);
+            let r = tokio::task::spawn_blocking(move || {
+                crate::persistence::create(&dest, size_mb, flavour, &|d, t| cb(trn("creating_the_persistence_file"), d, t), &|| tok.is_set()).map_err(|e| e.to_string())?;
+                crate::persistence::register(&root, &image_rel, &backend).map_err(|e| e.to_string())
+            })
+            .await
+            .unwrap_or_else(|_| Err(trn("internal_error").into()));
+            let (text, error) = match r {
+                Ok(_) => (crate::tr!("persistence_created_in_ventoy_json", flavour.label()), false),
+                Err(m) => (m, true),
+            };
+            e.i.tx.send(Event::TaskDone { title, text, error, refresh: false });
+        });
+    }
+
     pub fn sync_drives(&self, src: String, dst: String, iso_dir: String, entries: Vec<Entry>, delete_extra: bool) {
         let e = self.clone();
         let tev = self.tev("__task__");

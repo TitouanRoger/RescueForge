@@ -1,31 +1,51 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use eframe::egui::{self, vec2, Color32, FontData, FontDefinitions, FontFamily, FontId, Pos2, Rect, Response, Sense, Shape, Stroke, TextStyle, Ui};
 
-pub const BG: Color32 = Color32::from_rgb(0x0B, 0x10, 0x18);
-pub const PANEL: Color32 = Color32::from_rgb(0x10, 0x18, 0x27);
-pub const BTN: Color32 = Color32::from_rgb(0x16, 0x1F, 0x30);
-pub const BORDER: Color32 = Color32::from_rgb(0x26, 0x34, 0x4F);
-pub const ACCENT: Color32 = Color32::from_rgb(0xFF, 0x8A, 0x1F);
-pub const GOLD: Color32 = Color32::from_rgb(0xFF, 0xC2, 0x1A);
-pub const TEXT: Color32 = Color32::from_rgb(0xF2, 0xE9, 0xDF);
-pub const MUTED: Color32 = Color32::from_rgb(0x8A, 0x93, 0xA6);
-pub const OK: Color32 = Color32::from_rgb(0x3D, 0xDC, 0x97);
-pub const BAD: Color32 = Color32::from_rgb(0xFF, 0x6B, 0x6B);
-pub const VIOLET: Color32 = Color32::from_rgb(0xB3, 0x9D, 0xDB);
-pub const LOGCOL: Color32 = Color32::from_rgb(0xFF, 0xD9, 0xA8);
-pub const DISABLED: Color32 = Color32::from_rgb(0x4E, 0x5A, 0x72);
+static LIGHT: AtomicBool = AtomicBool::new(false);
+
+macro_rules! palette {
+    ($($name:ident: $dark:expr, $light:expr;)*) => {
+        $(
+            #[allow(non_snake_case)]
+            pub fn $name() -> Color32 {
+                if LIGHT.load(Ordering::Relaxed) { $light } else { $dark }
+            }
+        )*
+    };
+}
+
+palette! {
+    BG: Color32::from_rgb(0x0B, 0x10, 0x18), Color32::from_rgb(0xF4, 0xF1, 0xEC);
+    PANEL: Color32::from_rgb(0x10, 0x18, 0x27), Color32::from_rgb(0xFF, 0xFF, 0xFF);
+    BTN: Color32::from_rgb(0x16, 0x1F, 0x30), Color32::from_rgb(0xEA, 0xE5, 0xDD);
+    BORDER: Color32::from_rgb(0x26, 0x34, 0x4F), Color32::from_rgb(0xC9, 0xC1, 0xB6);
+    ACCENT: Color32::from_rgb(0xFF, 0x8A, 0x1F), Color32::from_rgb(0xD9, 0x62, 0x00);
+    GOLD: Color32::from_rgb(0xFF, 0xC2, 0x1A), Color32::from_rgb(0x9A, 0x62, 0x00);
+    TEXT: Color32::from_rgb(0xF2, 0xE9, 0xDF), Color32::from_rgb(0x1F, 0x24, 0x30);
+    MUTED: Color32::from_rgb(0x8A, 0x93, 0xA6), Color32::from_rgb(0x5A, 0x62, 0x74);
+    OK: Color32::from_rgb(0x3D, 0xDC, 0x97), Color32::from_rgb(0x0F, 0x7A, 0x56);
+    BAD: Color32::from_rgb(0xFF, 0x6B, 0x6B), Color32::from_rgb(0xC0, 0x2F, 0x2F);
+    VIOLET: Color32::from_rgb(0xB3, 0x9D, 0xDB), Color32::from_rgb(0x6A, 0x4C, 0xB0);
+    LOGCOL: Color32::from_rgb(0xFF, 0xD9, 0xA8), Color32::from_rgb(0x7A, 0x4A, 0x10);
+    DISABLED: Color32::from_rgb(0x4E, 0x5A, 0x72), Color32::from_rgb(0xA6, 0xAD, 0xBA);
+}
+
+pub fn is_light() -> bool {
+    LIGHT.load(Ordering::Relaxed)
+}
 
 pub fn status_color(st: &str) -> Color32 {
     match st {
-        "Analyse…" | "Absent" => MUTED,
-        "À jour" => OK,
-        "Mise à jour" => GOLD,
-        "Manuel" => VIOLET,
-        "Erreur" => BAD,
-        _ => TEXT,
+        "Analyse…" | "Absent" => MUTED(),
+        "À jour" => OK(),
+        "Mise à jour" => GOLD(),
+        "Manuel" => VIOLET(),
+        "Erreur" => BAD(),
+        _ => TEXT(),
     }
 }
 
-pub fn setup(ctx: &egui::Context) {
+pub fn setup(ctx: &egui::Context, light: bool) {
     let mut fonts = FontDefinitions::default();
     for (name, path, front) in [("segoeui", r"C:\Windows\Fonts\segoeui.ttf", true), ("seguisym", r"C:\Windows\Fonts\seguisym.ttf", false)] {
         if let Ok(bytes) = std::fs::read(path) {
@@ -41,31 +61,39 @@ pub fn setup(ctx: &egui::Context) {
         }
     }
     ctx.set_fonts(fonts);
+    apply(ctx, light);
+}
 
-    let mut v = egui::Visuals::dark();
-    v.panel_fill = BG;
-    v.window_fill = BG;
-    v.extreme_bg_color = PANEL;
-    v.faint_bg_color = Color32::from_rgb(0x0E, 0x15, 0x21);
-    v.override_text_color = Some(TEXT);
-    v.window_stroke = Stroke::new(1.0_f32, BORDER);
-    v.selection.bg_fill = Color32::from_rgb(0x7A, 0x3A, 0x0A);
-    v.selection.stroke = Stroke::new(1.0_f32, ACCENT);
-    v.hyperlink_color = ACCENT;
+fn pick(dark: Color32, light: Color32) -> Color32 {
+    if is_light() { light } else { dark }
+}
+
+pub fn apply(ctx: &egui::Context, light: bool) {
+    LIGHT.store(light, Ordering::Relaxed);
+    let mut v = if light { egui::Visuals::light() } else { egui::Visuals::dark() };
+    v.panel_fill = BG();
+    v.window_fill = BG();
+    v.extreme_bg_color = PANEL();
+    v.faint_bg_color = pick(Color32::from_rgb(0x0E, 0x15, 0x21), Color32::from_rgb(0xEF, 0xEB, 0xE5));
+    v.override_text_color = Some(TEXT());
+    v.window_stroke = Stroke::new(1.0_f32, BORDER());
+    v.selection.bg_fill = pick(Color32::from_rgb(0x7A, 0x3A, 0x0A), Color32::from_rgb(0xF6, 0xD3, 0xB0));
+    v.selection.stroke = Stroke::new(1.0_f32, ACCENT());
+    v.hyperlink_color = ACCENT();
     let r: f32 = 8.0;
     for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
         w.rounding = r.into();
     }
     v.widgets.noninteractive.rounding = r.into();
-    v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(0x18, 0x22, 0x38));
-    v.widgets.inactive.weak_bg_fill = BTN;
-    v.widgets.inactive.bg_fill = BTN;
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, BORDER);
-    v.widgets.hovered.weak_bg_fill = BTN;
-    v.widgets.hovered.bg_fill = BTN;
-    v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, ACCENT);
-    v.widgets.active.weak_bg_fill = Color32::from_rgb(0x2A, 0x1A, 0x0C);
-    v.widgets.active.bg_stroke = Stroke::new(1.0_f32, ACCENT);
+    v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, pick(Color32::from_rgb(0x18, 0x22, 0x38), Color32::from_rgb(0xDD, 0xD6, 0xCB)));
+    v.widgets.inactive.weak_bg_fill = BTN();
+    v.widgets.inactive.bg_fill = BTN();
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, BORDER());
+    v.widgets.hovered.weak_bg_fill = BTN();
+    v.widgets.hovered.bg_fill = BTN();
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, ACCENT());
+    v.widgets.active.weak_bg_fill = pick(Color32::from_rgb(0x2A, 0x1A, 0x0C), Color32::from_rgb(0xF6, 0xD3, 0xB0));
+    v.widgets.active.bg_stroke = Stroke::new(1.0_f32, ACCENT());
     ctx.set_visuals(v);
 
     let mut s = (*ctx.style()).clone();
@@ -82,14 +110,14 @@ pub fn primary_button(ui: &mut Ui, text: &str, enabled: bool) -> Response {
     let size = galley.size() + vec2(32.0, 14.0);
     let (rect, resp) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
     let fill = if !enabled {
-        Color32::from_rgb(0x1E, 0x29, 0x40)
+        pick(Color32::from_rgb(0x1E, 0x29, 0x40), Color32::from_rgb(0xDD, 0xD6, 0xCB))
     } else if resp.hovered() {
-        GOLD
+        GOLD()
     } else {
-        ACCENT
+        ACCENT()
     };
     ui.painter().rect_filled(rect, 8.0, fill);
-    let col = if enabled { Color32::from_rgb(0x1A, 0x0E, 0x02) } else { DISABLED };
+    let col = if enabled { Color32::from_rgb(0x1A, 0x0E, 0x02) } else { DISABLED() };
     let g = ui.painter().layout_no_wrap(text.to_string(), FontId::proportional(14.0), col);
     ui.painter().galley(rect.center() - g.size() / 2.0, g, col);
     resp
@@ -105,16 +133,16 @@ pub fn danger_button(ui: &mut Ui, text: &str) -> Response {
 
 pub fn bar(ui: &mut Ui, frac: f32, text: &str, width: f32, height: f32) {
     let (rect, _) = ui.allocate_exact_size(vec2(width, height), Sense::hover());
-    ui.painter().rect_filled(rect, 6.0, BTN);
+    ui.painter().rect_filled(rect, 6.0, BTN());
     let f = frac.clamp(0.0, 1.0);
     if f > 0.0 {
         let w = (rect.width() * f).max(8.0);
-        ui.painter().rect_filled(Rect::from_min_size(rect.min, vec2(w, rect.height())), 6.0, ACCENT);
+        ui.painter().rect_filled(Rect::from_min_size(rect.min, vec2(w, rect.height())), 6.0, ACCENT());
     }
     if !text.is_empty() {
-        let g = ui.painter().layout_no_wrap(text.to_string(), FontId::proportional(12.0), TEXT);
+        let g = ui.painter().layout_no_wrap(text.to_string(), FontId::proportional(12.0), TEXT());
         let pos = rect.center() - g.size() / 2.0;
-        ui.painter().galley(pos, g, TEXT);
+        ui.painter().galley(pos, g, TEXT());
     }
 }
 
@@ -126,12 +154,12 @@ pub enum Icon {
 
 pub fn icon_button(ui: &mut Ui, icon: Icon, enabled: bool, tip: &str) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(32.0, 24.0), if enabled { Sense::click() } else { Sense::hover() });
-    let bg = if enabled && resp.hovered() { Color32::from_rgb(0x1E, 0x2A, 0x42) } else { BTN };
-    ui.painter().rect(rect, 6.0_f32, bg, Stroke::new(1.0_f32, if enabled && resp.hovered() { ACCENT } else { BORDER }));
+    let bg = if enabled && resp.hovered() { pick(Color32::from_rgb(0x1E, 0x2A, 0x42), Color32::from_rgb(0xDD, 0xD6, 0xCB)) } else { BTN() };
+    ui.painter().rect(rect, 6.0_f32, bg, Stroke::new(1.0_f32, if enabled && resp.hovered() { ACCENT() } else { BORDER() }));
     let col = match (&icon, enabled) {
-        (_, false) => DISABLED,
+        (_, false) => DISABLED(),
         (Icon::Trash, _) => Color32::from_rgb(0xFF, 0x7A, 0x6B),
-        _ => GOLD,
+        _ => GOLD(),
     };
     let c = rect.center();
     let p = ui.painter();
@@ -157,11 +185,11 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, enabled: bool, tip: &str) -> Respons
 }
 
 pub fn muted(ui: &mut Ui, text: impl Into<String>) {
-    ui.label(egui::RichText::new(text.into()).color(MUTED));
+    ui.label(egui::RichText::new(text.into()).color(MUTED()));
 }
 
 pub fn warn_text(t: impl Into<String>) -> egui::RichText {
-    egui::RichText::new(t.into()).color(GOLD)
+    egui::RichText::new(t.into()).color(GOLD())
 }
 
 pub fn cat_color(name: &str) -> Color32 {

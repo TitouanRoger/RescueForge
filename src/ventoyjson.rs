@@ -1,24 +1,10 @@
 use crate::catalog::Tool;
 use crate::sync::UsbState;
 use serde_json::{json, Map, Value};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub fn generate(usb: &UsbState, tools: &[Tool]) -> std::io::Result<(usize, PathBuf)> {
-    let vt = usb.root.join("ventoy");
-    std::fs::create_dir_all(&vt)?;
-    let f = vt.join("ventoy.json");
-    let mut data: Map<String, Value> = Map::new();
-    if f.exists() {
-        let bak = vt.join("ventoy.json.bak");
-        if !bak.exists() {
-            let _ = std::fs::copy(&f, &bak);
-        }
-        if let Ok(t) = std::fs::read_to_string(&f) {
-            if let Ok(Value::Object(m)) = serde_json::from_str(t.trim_start_matches('\u{feff}')) {
-                data = m;
-            }
-        }
-    }
+    let (f, mut data) = load(&usb.root)?;
     usb.reload();
     usb.refresh();
     let mut alias: Vec<(String, Value)> = Vec::new();
@@ -47,6 +33,29 @@ pub fn generate(usb: &UsbState, tools: &[Tool]) -> std::io::Result<(usize, PathB
     }
     alias.retain(|(i, _)| usb.root.join(i.trim_start_matches('/')).exists());
     data.insert("menu_alias".into(), Value::Array(alias.into_iter().map(|(_, v)| v).collect()));
-    std::fs::write(&f, serde_json::to_string_pretty(&Value::Object(data)).unwrap_or_default())?;
+    save(&f, data)?;
     Ok((n, f))
+}
+
+pub fn load(root: &Path) -> std::io::Result<(PathBuf, Map<String, Value>)> {
+    let vt = root.join("ventoy");
+    std::fs::create_dir_all(&vt)?;
+    let f = vt.join("ventoy.json");
+    let mut data: Map<String, Value> = Map::new();
+    if f.exists() {
+        let bak = vt.join("ventoy.json.bak");
+        if !bak.exists() {
+            let _ = std::fs::copy(&f, &bak);
+        }
+        if let Ok(t) = std::fs::read_to_string(&f) {
+            if let Ok(Value::Object(m)) = serde_json::from_str(t.trim_start_matches('\u{feff}')) {
+                data = m;
+            }
+        }
+    }
+    Ok((f, data))
+}
+
+pub fn save(f: &Path, data: Map<String, Value>) -> std::io::Result<()> {
+    std::fs::write(f, serde_json::to_string_pretty(&Value::Object(data)).unwrap_or_default())
 }

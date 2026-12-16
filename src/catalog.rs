@@ -20,13 +20,49 @@ const KEYSERVERS: [&str; 2] = [
 
 const BUNDLED: &str = include_str!("../catalog.json");
 
+const PORTABLE_MARKER: &str = "portable.txt";
+
+fn exe_dir() -> Option<PathBuf> {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf()))
+}
+
+pub fn portable_marker() -> bool {
+    exe_dir().map(|d| d.join(PORTABLE_MARKER).exists()).unwrap_or(false)
+}
+
+pub fn set_portable(on: bool) -> std::io::Result<()> {
+    let dir = exe_dir().ok_or_else(|| std::io::Error::other("exe"))?;
+    let marker = dir.join(PORTABLE_MARKER);
+    if on {
+        let data = dir.join("data");
+        std::fs::create_dir_all(&data)?;
+        std::fs::write(&marker, b"")?;
+        for f in ["settings.json", "catalog.user.json"] {
+            let src = app_dir().join(f);
+            if src.exists() && !data.join(f).exists() {
+                let _ = std::fs::copy(&src, data.join(f));
+            }
+        }
+    } else if marker.exists() {
+        std::fs::remove_file(&marker)?;
+    }
+    Ok(())
+}
+
 pub fn app_dir() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join(".local").join("share"));
-    let p = base.join("RescueForge");
-    let _ = std::fs::create_dir_all(&p);
-    p
+    static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        let p = match exe_dir().filter(|d| d.join(PORTABLE_MARKER).exists()) {
+            Some(d) => d.join("data"),
+            None => std::env::var_os("LOCALAPPDATA")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join(".local").join("share"))
+                .join("RescueForge"),
+        };
+        let _ = std::fs::create_dir_all(&p);
+        p
+    })
+    .clone()
 }
 
 pub fn vkey(v: &str) -> Vec<u64> {
@@ -172,7 +208,7 @@ impl Tool {
     }
 
     pub fn description(&self) -> &str {
-        if crate::i18n::is_en() && !self.desc_en.is_empty() {
+        if !crate::i18n::is_fr() && !self.desc_en.is_empty() {
             &self.desc_en
         } else {
             &self.desc

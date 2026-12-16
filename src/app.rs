@@ -123,8 +123,8 @@ impl App {
     }
 
     pub fn new(cc: &eframe::CreationContext<'_>) -> App {
-        theme::setup(&cc.egui_ctx);
         let cfg = settings::load();
+        theme::setup(&cc.egui_ctx, cfg.light);
         crate::i18n::set(&cfg.lang);
         let (engine, rx) = Engine::new(cfg.parallel, cc.egui_ctx.clone());
         let (iso_dir, tools) = load_catalog(None).unwrap_or_else(|_| ("ISO".into(), catalog::load_catalog(None).map(|c| c.1).unwrap_or_default()));
@@ -1136,7 +1136,7 @@ impl App {
             .header(26.0, |mut hd| {
                 for t in ["", trn("tool"), trn("category"), trn("on_drive"), trn("online"), trn("status"), trn("progress"), trn("speed"), "", ""] {
                     hd.col(|ui| {
-                        ui.label(RichText::new(t).color(MUTED).strong());
+                        ui.label(RichText::new(t).color(MUTED()).strong());
                     });
                 }
             })
@@ -1168,10 +1168,10 @@ impl App {
                                 ui.spacing_mut().item_spacing.x = 4.0;
                                 ui.label(&v.online);
                                 if let (true, Some(d)) = (v.online.is_empty(), &v.broken) {
-                                    ui.label(RichText::new(trn("broken_link")).color(theme::BAD).size(12.0)).on_hover_text(d);
+                                    ui.label(RichText::new(trn("broken_link")).color(theme::BAD()).size(12.0)).on_hover_text(d);
                                 }
                                 if v.gpg_ok {
-                                    ui.label(RichText::new("GPG✔").color(theme::OK).size(11.0));
+                                    ui.label(RichText::new("GPG✔").color(theme::OK()).size(11.0));
                                 }
                             })
                             .response;
@@ -1243,7 +1243,7 @@ impl App {
                 let free = self.drive().map(|d| d.free).unwrap_or(0);
                 let after = free as i64 + freed as i64 - total as i64;
                 let txt = crate::tr!("selected_free_afterwards", n, fmt_u(total), if unknown { " +" } else { "" }, if after < 0 { format!("-{}", fmt_u((-after) as u64)) } else { fmt_u(after as u64) });
-                ui.label(RichText::new(txt).size(12.0).color(if after < 0 { theme::BAD } else { MUTED }));
+                ui.label(RichText::new(txt).size(12.0).color(if after < 0 { theme::BAD() } else { MUTED() }));
             }
             let (running, paused) = (self.run.values().filter(|s| **s == RunSt::Run).count(), self.run.values().filter(|s| **s == RunSt::Paused).count());
             let (pl, pe) = if running > 0 { (trn("pause_all").to_string(), true) } else if paused > 0 { (crate::tr!("resume_all", paused), true) } else { (trn("pause_all").to_string(), false) };
@@ -1282,6 +1282,18 @@ impl App {
                 if ui.add_enabled(has_drive && !busy, egui::Button::new(trn("add_isos_from_this_pc"))).clicked() {
                     if let Some(files) = rfd::FileDialog::new().add_filter("ISO", &["iso"]).pick_files() {
                         self.ask_copy(files);
+                    }
+                    ui.close_menu();
+                }
+                if ui.add_enabled(has_drive && !busy, egui::Button::new(trn("persistence_menu"))).clicked() {
+                    if let Some(usb) = self.usb_now(true) {
+                        self.modal = Some(Modal::Persist(Box::new(crate::dialogs::PersistState::new(&usb, &self.tools))));
+                    }
+                    ui.close_menu();
+                }
+                if ui.add_enabled(has_drive && !busy, egui::Button::new(trn("boot_screen_menu"))).clicked() {
+                    if let Some(usb) = self.usb_now(true) {
+                        self.modal = Some(Modal::Boot(Box::new(crate::dialogs::BootState::new(&usb.root))));
                     }
                     ui.close_menu();
                 }
@@ -1326,7 +1338,7 @@ impl App {
             ui.menu_button(trn("settings"), |ui| {
                 ui.set_min_width(380.0);
                 let mut changed = false;
-                ui.label(RichText::new(trn("downloads")).strong().color(ACCENT));
+                ui.label(RichText::new(trn("downloads")).strong().color(ACCENT()));
                 egui::Grid::new("set_dl").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
                     ui.label(trn("simultaneous"));
                     let mut par = self.cfg.parallel;
@@ -1347,11 +1359,11 @@ impl App {
                     ui.end_row();
                 });
                 ui.separator();
-                ui.label(RichText::new(trn("security")).strong().color(ACCENT));
+                ui.label(RichText::new(trn("security")).strong().color(ACCENT()));
                 changed |= ui.checkbox(&mut self.cfg.tofu, trn("allow_isos_without_an_official")).on_hover_text(trn("the_hash_is_remembered_at")).changed();
                 changed |= ui.checkbox(&mut self.cfg.gpg_required, trn("require_the_gpg_signature_when")).changed();
                 ui.separator();
-                ui.label(RichText::new(trn("automation")).strong().color(ACCENT));
+                ui.label(RichText::new(trn("automation")).strong().color(ACCENT()));
                 changed |= ui.checkbox(&mut self.cfg.ventoy_json_auto, trn("update_ventoy_json_after_each")).changed();
                 changed |= ui.checkbox(&mut self.cfg.auto_iso, trn("check_for_iso_updates_at")).changed();
                 changed |= ui.checkbox(&mut self.cfg.notify, trn("notify_when_downloads_finish")).changed();
@@ -1372,7 +1384,18 @@ impl App {
                     }
                 });
                 ui.separator();
-                ui.label(RichText::new(trn("display")).strong().color(ACCENT));
+                ui.label(RichText::new(trn("display")).strong().color(ACCENT()));
+                if ui.checkbox(&mut self.cfg.light, trn("light_theme")).changed() {
+                    theme::apply(&self.ctx, self.cfg.light);
+                    changed = true;
+                }
+                let mut portable = crate::catalog::portable_marker();
+                if ui.checkbox(&mut portable, trn("portable_mode_data_next_to")).on_hover_text(trn("restart_required_the_settings_and")).changed() {
+                    match crate::catalog::set_portable(portable) {
+                        Ok(()) => self.log(trn("portable_mode_changed_restart_rescueforge")),
+                        Err(e) => self.log(crate::tr!("portable_mode_failed", e)),
+                    }
+                }
                 ui.horizontal(|ui| {
                     ui.label(trn("text_size"));
                     let mut sc = self.cfg.scale;
@@ -1419,22 +1442,22 @@ impl eframe::App for App {
         }
         ctx.request_repaint_after(Duration::from_millis(500));
 
-        egui::TopBottomPanel::bottom("log").exact_height(130.0).frame(egui::Frame::none().fill(theme::BG).inner_margin(egui::Margin { left: 18.0, right: 18.0, top: 4.0, bottom: 12.0 })).show(ctx, |ui| {
-            egui::Frame::none().fill(theme::PANEL).stroke(egui::Stroke::new(1.0_f32, theme::BORDER)).rounding(8.0_f32).inner_margin(8.0_f32).show(ui, |ui| {
+        egui::TopBottomPanel::bottom("log").exact_height(130.0).frame(egui::Frame::none().fill(theme::BG()).inner_margin(egui::Margin { left: 18.0, right: 18.0, top: 4.0, bottom: 12.0 })).show(ctx, |ui| {
+            egui::Frame::none().fill(theme::PANEL()).stroke(egui::Stroke::new(1.0_f32, theme::BORDER())).rounding(8.0_f32).inner_margin(8.0_f32).show(ui, |ui| {
                 egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
                     for l in &self.logs {
-                        ui.label(RichText::new(l).monospace().size(12.0).color(theme::LOGCOL));
+                        ui.label(RichText::new(l).monospace().size(12.0).color(theme::LOGCOL()));
                     }
                 });
             });
         });
 
-        egui::CentralPanel::default().frame(egui::Frame::none().fill(theme::BG).inner_margin(egui::Margin { left: 18.0, right: 18.0, top: 14.0, bottom: 4.0 })).show(ctx, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::none().fill(theme::BG()).inner_margin(egui::Margin { left: 18.0, right: 18.0, top: 14.0, bottom: 4.0 })).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.image((self.logo.id(), vec2(64.0, 64.0)));
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 0.0;
-                    ui.label(RichText::new("RescueForge").size(24.0).strong().color(ACCENT));
+                    ui.label(RichText::new("RescueForge").size(24.0).strong().color(ACCENT()));
                     theme::muted(ui, trn("multiboot_rescue_usb_drive_always"));
                 });
             });
@@ -1469,13 +1492,13 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 for (t, label) in [(Tab::Ventoy, trn("ventoy_multiboot")), (Tab::Rufus, trn("rufus_single_iso"))] {
                     let sel = self.tab == t;
-                    let b = egui::Button::new(RichText::new(label).color(if sel { ACCENT } else { MUTED }).strong()).fill(if sel { theme::BG } else { theme::BTN }).stroke(egui::Stroke::new(1.0_f32, if sel { ACCENT } else { theme::BORDER }));
+                    let b = egui::Button::new(RichText::new(label).color(if sel { ACCENT() } else { MUTED() }).strong()).fill(if sel { theme::BG() } else { theme::BTN() }).stroke(egui::Stroke::new(1.0_f32, if sel { ACCENT() } else { theme::BORDER() }));
                     if ui.add(b).clicked() {
                         self.tab = t;
                     }
                 }
             });
-            egui::Frame::none().stroke(egui::Stroke::new(1.0_f32, theme::BORDER)).rounding(8.0_f32).inner_margin(10.0_f32).show(ui, |ui| {
+            egui::Frame::none().stroke(egui::Stroke::new(1.0_f32, theme::BORDER())).rounding(8.0_f32).inner_margin(10.0_f32).show(ui, |ui| {
                 ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
                 match self.tab {
                     Tab::Ventoy => self.draw_ventoy_tab(ui),
@@ -1488,7 +1511,7 @@ impl eframe::App for App {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, trn("drop_isos_to_copy_them"), egui::FontId::proportional(24.0), ACCENT);
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, trn("drop_isos_to_copy_them"), egui::FontId::proportional(24.0), ACCENT());
         }
 
         self.draw_modal(ctx);

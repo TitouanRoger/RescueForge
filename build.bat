@@ -17,13 +17,17 @@ copy /y target\release\rescueforge.exe dist\RescueForge.exe >nul || goto :fail
 echo.
 echo ===== OK : dist\RescueForge.exe =====
 
-set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
-if not exist "%ISCC%" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
-if exist "%ISCC%" (
+set "ISCC="
+for %%V in (7 6) do (
+  for %%D in ("%LOCALAPPDATA%\Programs" "%ProgramFiles%" "%ProgramFiles(x86)%") do (
+    if not defined ISCC if exist "%%~D\Inno Setup %%V\ISCC.exe" set "ISCC=%%~D\Inno Setup %%V\ISCC.exe"
+  )
+)
+if defined ISCC (
   "%ISCC%" /Qp installer\RescueForge.iss || goto :fail
   echo ===== OK : dist\RescueForge-Setup.exe =====
 ) else (
-  echo Inno Setup 6 non installe : installeur ignore ^(https://jrsoftware.org/isinfo.php^).
+  echo Inno Setup non installe : installeur ignore ^(https://jrsoftware.org/isinfo.php^).
 )
 pause
 exit /b 0
